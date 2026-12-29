@@ -742,8 +742,8 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--bg2);pa
     </div>
     <div class="music-volrow">
       <label for="musicVolume">Volume</label>
-      <input id="musicVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume"/>
-      <span id="musicVolumeValue">70%</span>
+      <input id="musicVolume" type="range" min="0" max="100" step="1" value="80" aria-label="Volume"/>
+      <span id="musicVolumeValue">80%</span>
     </div>
     <button type="button" class="music-default" id="musicDefault">↺ Default song</button>
     <p class="music-msg" id="musicMsg" aria-live="polite"></p>
@@ -808,7 +808,7 @@ function paintMusic(){musicBtn.innerHTML=musicEnabled?SPEAKER_ON:SPEAKER_OFF;mus
 paintMusic();
 /* custom song (this browser only): URL/volume in localStorage, uploaded file in IndexedDB */
 var musicVolume=parseInt(store.get("fp-music-volume"),10);
-if(isNaN(musicVolume))musicVolume=70;
+if(isNaN(musicVolume))musicVolume=80;
 musicVolume=Math.max(0,Math.min(100,musicVolume));
 var customKind=store.get("fp-music-kind")||"";
 var customName=store.get("fp-music-name")||"";
@@ -819,13 +819,15 @@ var customPending=customKind==="file";
 var customObjectUrl=null,hadInteraction=false,sourceToken=0;
 var customAudio=new Audio();
 customAudio.loop=true;customAudio.preload="auto";customAudio.volume=musicVolume/100;
-function volumeGain(){return musicVolume/100*0.78}
+function volumeGain(){return musicVolume/100*0.9}
 function displaySongName(){return customKind?(customName||"Custom song"):"Default — Epic Intro"}
 function paintCurrentSong(){var el=$("#currentSongName");if(el){el.textContent=displaySongName();el.title=displaySongName()}}
 function playCustom(){
-  if(!customAudio.src)return;
+  if(!customAudio.src||!customAudio.paused)return;
   customAudio.volume=musicVolume/100;
   var p=customAudio.play();
+  /* if autoplay policy blocks this, the next tap/click retries via the
+     first-interaction listeners below (the audio stays paused until then) */
   if(p&&p.catch)p.catch(function(){});
 }
 function stopGenerated(){
@@ -890,7 +892,7 @@ function padNote(m,t,dur,vol){
   });
 }
 function drone(m,t,dur){
-  [["sine",m,0.1],["triangle",m+12,0.045]].forEach(function(v){
+  [["sine",m,0.12],["triangle",m+12,0.055]].forEach(function(v){
     var o=actx.createOscillator(),g=actx.createGain();
     o.type=v[0];o.frequency.value=mf(v[1]);
     g.gain.setValueAtTime(0.0001,t);
@@ -945,7 +947,7 @@ function riser(t,dur){
 function scheduleStep(step,t){
   var bar=Math.floor(step/8)%8,beat=step%8,inten=INTENSITY[bar];
   if(beat===0){
-    PADS[bar].forEach(function(m){padNote(m,t,BAR+0.45,0.026)});
+    PADS[bar].forEach(function(m){padNote(m,t,BAR+0.45,0.038)});
     drone(BASS[bar],t,BAR+0.3);
     if(bar===0)crash(t,0.11); /* the dramatic hit the loop lands on */
     if(bar===7)riser(t+EIGHTH*4,EIGHTH*4);
@@ -954,12 +956,12 @@ function scheduleStep(step,t){
     if(Math.floor(d[0])===beat)taiko(t+(d[0]-beat)*EIGHTH,d[1]*0.42*inten,d[2]);
   });
   BRASS.forEach(function(b){
-    if(b[0]===bar&&b[1]===beat)b[2].forEach(function(m){brass(m,t,b[3]*EIGHTH,b[4])});
+    if(b[0]===bar&&b[1]===beat)b[2].forEach(function(m){brass(m,t,b[3]*EIGHTH,b[4]*1.7)});
   });
   if(bar>=2&&bar<=6){ /* driving string ostinato, 16ths */
     for(var k=0;k<2;k++){
       var idx=beat*2+k,off=[0,0,7,12][idx%4];
-      stringHit(BASS[bar]+24+off,t+k*EIGHTH/2,(k===0&&beat%2===0?0.022:0.015)*inten);
+      stringHit(BASS[bar]+24+off,t+k*EIGHTH/2,(k===0&&beat%2===0?0.034:0.023)*inten);
     }
   }
   if(bar===7&&beat>=4){ /* timpani roll into the hit */
@@ -967,12 +969,34 @@ function scheduleStep(step,t){
   }
 }
 function scheduler(){
+  if(!actx||actx.state!=="running")return;
+  /* if the context was interrupted, don't burst-schedule the missed steps */
+  if(nextStepTime<actx.currentTime-0.1)nextStepTime=actx.currentTime+0.06;
   while(nextStepTime<actx.currentTime+0.35){scheduleStep(stepIdx,nextStepTime);nextStepTime+=EIGHTH;stepIdx++}
+}
+function beginGenerated(){
+  /* only ever mark playing once the context is really running, so a
+     blocked/suspended start is retried on the next user gesture */
+  if(playing||!musicEnabled||customKind||!actx||actx.state!=="running")return false;
+  playing=true;stepIdx=0;nextStepTime=actx.currentTime+0.06;
+  master.gain.cancelScheduledValues(actx.currentTime);
+  master.gain.setValueAtTime(0.0001,actx.currentTime);
+  master.gain.exponentialRampToValueAtTime(Math.max(0.0001,volumeGain()),actx.currentTime+1.4);
+  scheduler();
+  if(schedTimer)clearInterval(schedTimer);
+  schedTimer=setInterval(scheduler,110);
+  return true;
 }
 function startMusic(){
   if(!musicEnabled||customPending)return;
   if(customKind){playCustom();return}
-  if(playing)return;
+  if(playing&&actx&&actx.state==="running")return;
+  /* Never create/resume the AudioContext before a user gesture: browsers
+     leave a pre-gesture context suspended (and on iOS it can stay stuck
+     that way). The interaction listeners below call this again on the
+     first tap/click/keypress — including on returning visits where the
+     saved language means no language modal appears. */
+  if(!hadInteraction)return;
   try{
     if(!actx){
       var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -984,17 +1008,27 @@ function startMusic(){
       noiseBuf=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate);
       var nd=noiseBuf.getChannelData(0);
       for(var i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+      actx.onstatechange=function(){
+        if(actx.state==="running"&&musicEnabled&&hadInteraction)beginGenerated();
+      };
     }
-    var p=actx.resume();
-    var begin=function(){
-      if(playing||!musicEnabled||actx.state!=="running")return;
-      playing=true;stepIdx=0;nextStepTime=actx.currentTime+0.06;
-      master.gain.cancelScheduledValues(actx.currentTime);
-      master.gain.setValueAtTime(0.0001,actx.currentTime);
-      master.gain.exponentialRampToValueAtTime(Math.max(0.0001,volumeGain()),actx.currentTime+1.4);
-      scheduler();schedTimer=setInterval(scheduler,110);
-    };
-    if(p&&p.then)p.then(begin);else begin();
+    if(actx.state==="running"){beginGenerated();return}
+    /* suspended/interrupted (autoplay block, phone call, tab switch):
+       stop pretending to play, then try to resume inside this gesture */
+    if(playing){playing=false;if(schedTimer){clearInterval(schedTimer);schedTimer=null}}
+    try{ /* silent unlock buffer, helps iOS Safari release the context */
+      var unlock=actx.createBufferSource();
+      unlock.buffer=actx.createBuffer(1,1,actx.sampleRate);
+      unlock.connect(actx.destination);unlock.start(0);
+    }catch(e){}
+    var after=function(){if(actx&&actx.state==="running")beginGenerated()};
+    var p=null;
+    try{p=actx.resume()}catch(e){}
+    if(p&&p.then)p.then(after,after);else after();
+    /* some browsers flip the state a beat after resume() without the
+       promise settling first — re-check briefly, and if it still isn't
+       running the next gesture retries the whole path */
+    setTimeout(after,120);setTimeout(after,400);
   }catch(e){}
 }
 function stopMusic(){
@@ -1002,6 +1036,7 @@ function stopMusic(){
   stopGenerated();
 }
 musicBtn.addEventListener("click",function(){
+  hadInteraction=true;
   musicEnabled=!musicEnabled;store.set("fp-music",musicEnabled?"on":"off");paintMusic();
   if(musicEnabled)startMusic();else stopMusic();
 });
@@ -1189,10 +1224,22 @@ function initCustomSource(){
   }
 }
 initCustomSource();
-startMusic(); /* attempt on load (browsers may hold it until interaction) */
-["pointerdown","keydown","touchstart"].forEach(function(ev){
+startMusic(); /* custom song may autoplay; the generated theme waits for a gesture */
+/* First-interaction starter: any tap, click or keypress anywhere starts the
+   music (unless the visitor stored "off"). The listeners stay registered so
+   a start that was blocked or interrupted is retried on the next gesture;
+   startMusic() itself no-ops while music is off or already playing, and the
+   speaker toggle runs before the bubbling click reaches here, so turning
+   music off is never immediately undone. */
+["pointerdown","touchend","click","keydown"].forEach(function(ev){
   document.addEventListener(ev,function(){hadInteraction=true;startMusic()},{passive:true});
 });
+/* small read-only state hook so playback can be verified in a browser */
+window.__fpMusicState=function(){
+  return {enabled:musicEnabled,playing:playing,
+    ctxState:actx?actx.state:null,step:stepIdx,volume:musicVolume,
+    customKind:customKind,customPaused:customAudio.paused};
+};
 
 /* ---------- theme ---------- */
 var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>';
