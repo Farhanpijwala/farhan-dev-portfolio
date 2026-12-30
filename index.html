@@ -89,17 +89,9 @@ html[data-theme="light"] .btn.ghost{background:#fff}
 .social-row svg{width:21px;height:21px;fill:currentColor}
 .hero-card-zone{position:relative;margin:64px auto 0;width:min(480px,calc(100% - 8px))}
 .glow{position:absolute;inset:-14% -18%;border-radius:50%;opacity:.5;pointer-events:none;background:radial-gradient(closest-side,rgba(13,148,136,.55),rgba(124,58,237,.28) 55%,transparent 72%)}
-/* white contour strands sweeping behind the profile card */
-.strand-lines{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:min(100vw,1680px);height:calc(100% + 78px);z-index:0;pointer-events:none}
-.strand{fill:none;stroke:#fff;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:var(--o,.3);animation:strandWave var(--d,16s) ease-in-out var(--dl,0s) infinite alternate}
-html[data-theme="light"] .strand{stroke:#315f9e}
-.strand.da{stroke-dasharray:86 14}
-.strand.db{stroke-dasharray:74 26}
-.strand.dc{stroke-dasharray:93 7}
-@keyframes strandWave{from{stroke-dashoffset:11;opacity:calc(var(--o,.3)*.38)}to{stroke-dashoffset:-4;opacity:var(--o,.3)}}
 /* premium profile card (replaces the old terminal card) */
-.profile-card{position:relative;z-index:1;overflow:hidden;border-radius:30px;padding:34px 30px 28px;text-align:center;color:var(--text);border:1px solid transparent;background:linear-gradient(165deg,rgba(23,34,60,.9),rgba(7,11,22,.93) 58%,rgba(13,20,38,.9)) padding-box,linear-gradient(130deg,#00d4f5,#3b82f6,#a855f7,#ec4899,#22c55e) border-box;box-shadow:0 34px 90px rgba(0,0,0,.52),0 0 60px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.09)}
-html[data-theme="light"] .profile-card{background:linear-gradient(165deg,rgba(255,255,255,.92),rgba(240,246,255,.9) 58%,rgba(255,255,255,.92)) padding-box,linear-gradient(130deg,#00d4f5,#3b82f6,#a855f7,#ec4899,#22c55e) border-box;box-shadow:0 30px 70px rgba(30,70,140,.2),0 0 50px rgba(59,130,246,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.profile-card{position:relative;z-index:1;overflow:hidden;border-radius:30px;padding:34px 30px 28px;text-align:center;color:var(--text);border:1px solid transparent;background:linear-gradient(165deg,rgb(23,34,60),rgb(7,11,22) 58%,rgb(13,20,38)) padding-box,linear-gradient(130deg,#00d4f5,#3b82f6,#a855f7,#ec4899,#22c55e) border-box;box-shadow:0 34px 90px rgba(0,0,0,.52),0 0 60px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.09)}
+html[data-theme="light"] .profile-card{background:linear-gradient(165deg,rgb(255,255,255),rgb(240,246,255) 58%,rgb(255,255,255)) padding-box,linear-gradient(130deg,#00d4f5,#3b82f6,#a855f7,#ec4899,#22c55e) border-box;box-shadow:0 30px 70px rgba(30,70,140,.2),0 0 50px rgba(59,130,246,.14),inset 0 1px 0 rgba(255,255,255,.9)}
 .pc-orb{position:absolute;border-radius:50%;pointer-events:none}
 .pc-orb.o1{width:220px;height:220px;left:-80px;top:-80px;background:radial-gradient(closest-side,rgba(8,145,178,.42),transparent 72%)}
 .pc-orb.o2{width:240px;height:240px;right:-95px;top:30%;background:radial-gradient(closest-side,rgba(124,58,237,.36),transparent 72%)}
@@ -380,7 +372,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--bg2);pa
  .pc-row{padding:13px 14px;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}.strand{animation:none}.marquee-track,.spinner,.loader-dots i,.typing i{animation:none}
+ html{scroll-behavior:auto}.marquee-track,.spinner,.loader-dots i,.typing i{animation:none}
  .reveal{opacity:1;transform:none;transition:none}.hero h1{transition:none}nav.links,nav.links a,.menu-icon i,#menuBtn{transition:none;animation:none}html{scroll-behavior:auto}
 }
 </style>
@@ -447,38 +439,6 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--bg2);pa
       </div>
       <div class="hero-card-zone">
         <div class="glow" aria-hidden="true"></div>
-        <svg class="strand-lines" viewBox="-60 0 1720 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path class="strand da" pathLength="100" stroke-width="1.0" style="--o:0.18;--d:9s;--dl:-0.0s" d="M-60 150 C360 198, 1020 402, 1660 510"/>
-          <path class="strand db" pathLength="100" stroke-width="1.9" style="--o:0.40;--d:16s;--dl:-3.7s" d="M-60 172 C360 222, 1020 440, 1660 548"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.3" style="--o:0.31;--d:23s;--dl:-7.4s" d="M-60 187 C360 239, 1020 449, 1660 557"/>
-          <path class="strand da" pathLength="100" stroke-width="2.2" style="--o:0.54;--d:14s;--dl:-11.1s" d="M-60 215 C360 269, 1020 501, 1660 609"/>
-          <path class="strand db" pathLength="100" stroke-width="1.6" style="--o:0.44;--d:21s;--dl:-14.8s" d="M-60 233 C360 290, 1020 508, 1660 616"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.0" style="--o:0.34;--d:12s;--dl:-6.5s" d="M-60 245 C360 304, 1020 543, 1660 651"/>
-          <path class="strand da" pathLength="100" stroke-width="1.9" style="--o:0.24;--d:19s;--dl:-3.2s" d="M-60 270 C360 331, 1020 560, 1660 668"/>
-          <path class="strand db" pathLength="100" stroke-width="1.3" style="--o:0.47;--d:10s;--dl:-5.9s" d="M-60 301 C360 364, 1020 617, 1660 725"/>
-          <path class="strand dc" pathLength="100" stroke-width="2.2" style="--o:0.37;--d:17s;--dl:-12.6s" d="M-60 317 C360 382, 1020 634, 1660 742"/>
-          <path class="strand da" pathLength="100" stroke-width="1.6" style="--o:0.54;--d:24s;--dl:-9.3s" d="M-60 338 C360 405, 1020 656, 1660 764"/>
-          <path class="strand db" pathLength="100" stroke-width="1.0" style="--o:0.18;--d:15s;--dl:-7.0s" d="M-60 351 C360 420, 1020 693, 1660 801"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.9" style="--o:0.40;--d:22s;--dl:-18.7s" d="M-60 378 C360 449, 1020 714, 1660 822"/>
-          <path class="strand da" pathLength="100" stroke-width="1.3" style="--o:0.31;--d:13s;--dl:-5.4s" d="M-60 397 C360 470, 1020 758, 1660 866"/>
-          <path class="strand db" pathLength="100" stroke-width="2.2" style="--o:0.21;--d:20s;--dl:-8.1s" d="M-60 411 C360 487, 1020 761, 1660 869"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.6" style="--o:0.44;--d:11s;--dl:-7.8s" d="M-60 435 C360 513, 1020 805, 1660 913"/>
-          <path class="strand da" pathLength="100" stroke-width="1.0" style="--o:0.54;--d:18s;--dl:-1.5s" d="M-60 452 C360 532, 1020 816, 1660 924"/>
-          <path class="strand db" pathLength="100" stroke-width="1.9" style="--o:0.24;--d:9s;--dl:-5.2s" d="M-60 481 C360 563, 1020 869, 1660 977"/>
-          <path class="strand db" pathLength="100" stroke-width="1.6" style="--o:0.26;--d:10s;--dl:-2.0s" d="M-60 445 C240 623, 280 900, 640 958"/>
-          <path class="strand dc" pathLength="100" stroke-width="2.2" style="--o:0.29;--d:16s;--dl:-6.3s" d="M-60 463 C240 641, 348 886, 708 944"/>
-          <path class="strand da" pathLength="100" stroke-width="1.3" style="--o:0.52;--d:22s;--dl:-10.6s" d="M-60 489 C240 667, 454 871, 814 929"/>
-          <path class="strand db" pathLength="100" stroke-width="1.9" style="--o:0.35;--d:13s;--dl:-1.9s" d="M-60 503 C240 681, 518 856, 878 914"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.0" style="--o:0.38;--d:19s;--dl:-0.2s" d="M-60 533 C240 711, 624 894, 984 952"/>
-          <path class="strand da" pathLength="100" stroke-width="1.6" style="--o:0.42;--d:10s;--dl:-3.5s" d="M-60 553 C240 731, 678 880, 1038 938"/>
-          <path class="strand db" pathLength="100" stroke-width="2.2" style="--o:0.45;--d:16s;--dl:-11.8s" d="M-60 565 C240 743, 778 865, 1138 923"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.3" style="--o:0.52;--d:22s;--dl:-10.1s" d="M-60 589 C240 767, 838 850, 1198 908"/>
-          <path class="strand da" pathLength="100" stroke-width="1.9" style="--o:0.19;--d:13s;--dl:-10.4s" d="M-60 605 C240 783, 948 888, 1308 946"/>
-          <path class="strand db" pathLength="100" stroke-width="1.0" style="--o:0.22;--d:19s;--dl:-2.7s" d="M-60 633 C240 811, 1012 874, 1372 932"/>
-          <path class="strand dc" pathLength="100" stroke-width="1.6" style="--o:0.26;--d:10s;--dl:-5.0s" d="M-60 648 C240 826, 1114 859, 1474 917"/>
-          <path class="strand da" pathLength="100" stroke-width="2.2" style="--o:0.29;--d:16s;--dl:-1.3s" d="M-60 670 C240 848, 1172 844, 1532 902"/>
-          <path class="strand db" pathLength="100" stroke-width="1.3" style="--o:0.52;--d:22s;--dl:-9.6s" d="M-60 689 C240 867, 1268 882, 1628 940"/>
-        </svg>
         <article class="profile-card" aria-label="Farhan Pijwala profile card">
           <div class="pc-orb o1" aria-hidden="true"></div>
           <div class="pc-orb o2" aria-hidden="true"></div>
