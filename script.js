@@ -546,3 +546,27 @@ $("#aiChips").addEventListener("click",function(e){
   if(e.target.tagName==="BUTTON")sendChat(e.target.textContent);
 });
 })();
+
+/* ---------- smooth FAQ accordion ---------- */
+document.querySelectorAll("details").forEach(function(d){
+  var sum=d.querySelector("summary");if(!sum)return;
+  sum.addEventListener("click",function(e){
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    e.preventDefault();
+    if(d.dataset.animating)return;
+    d.dataset.animating="1";d.classList.add("faq-anim");
+    var startH=d.offsetHeight;
+    if(!d.open){
+      d.open=true;
+      var endH=d.offsetHeight;
+      d.animate([{height:startH+"px"},{height:endH+"px"}],{duration:380,easing:"cubic-bezier(.22,.9,.3,1)"}).onfinish=function(){
+        d.classList.remove("faq-anim");delete d.dataset.animating;
+      };
+    }else{
+      var endH2=sum.offsetHeight+2;
+      d.animate([{height:startH+"px"},{height:endH2+"px"}],{duration:340,easing:"cubic-bezier(.22,.9,.3,1)"}).onfinish=function(){
+        d.open=false;d.classList.remove("faq-anim");delete d.dataset.animating;
+      };
+    }
+  });
+});
