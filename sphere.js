@@ -85,8 +85,8 @@ var angle=0.6,elapsed=0;
 var spin=0,lastScrollY=window.scrollY||0;
 window.addEventListener("scroll",function(){
   var y=window.scrollY||0,dy=y-lastScrollY;lastScrollY=y;
-  spin+=dy*0.0016;
-  if(spin>0.35)spin=0.35;if(spin<-0.35)spin=-0.35;
+  spin+=dy*0.00055;
+  if(spin>0.12)spin=0.12;if(spin<-0.12)spin=-0.12;
 },{passive:true});
 function draw(){
   ctx.clearRect(0,0,W,H);
