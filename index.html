@@ -825,8 +825,22 @@ var customPending=customKind==="file";
 var customObjectUrl=null,hadInteraction=false,sourceToken=0;
 var customAudio=new Audio();
 customAudio.loop=true;customAudio.preload="auto";customAudio.volume=musicVolume/100;
+/* Site default song file: if a royalty-free MP3 named default-song.mp3 sits
+   next to index.html in the repo, it plays as the default for every visitor.
+   With no such file, the generated epic intro below is the default. */
+var defaultAudio=new Audio("default-song.mp3");
+defaultAudio.loop=true;defaultAudio.preload="metadata";defaultAudio.volume=musicVolume/100;
+var defaultSongReady=false;
+defaultAudio.addEventListener("loadedmetadata",function(){defaultSongReady=true;paintCurrentSong()});
+defaultAudio.addEventListener("error",function(){defaultSongReady=false});
+function playDefaultSong(){
+  if(!defaultAudio.paused)return;
+  defaultAudio.volume=musicVolume/100;
+  var p=defaultAudio.play();
+  if(p&&p.catch)p.catch(function(){});
+}
 function volumeGain(){return musicVolume/100*0.9}
-function displaySongName(){return customKind?(customName||"Custom song"):"Default — Epic Intro"}
+function displaySongName(){return customKind?(customName||"Custom song"):(defaultSongReady?"Default — Site Song":"Default — Epic Intro")}
 function paintCurrentSong(){var el=$("#currentSongName");if(el){el.textContent=displaySongName();el.title=displaySongName()}}
 function playCustom(){
   if(!customAudio.src||!customAudio.paused)return;
@@ -996,6 +1010,7 @@ function beginGenerated(){
 function startMusic(){
   if(!musicEnabled||customPending)return;
   if(customKind){playCustom();return}
+  if(defaultSongReady){if(hadInteraction)playDefaultSong();return}
   if(playing&&actx&&actx.state==="running")return;
   /* Never create/resume the AudioContext before a user gesture: browsers
      leave a pre-gesture context suspended (and on iOS it can stay stuck
@@ -1039,6 +1054,7 @@ function startMusic(){
 }
 function stopMusic(){
   customAudio.pause();
+  defaultAudio.pause();
   stopGenerated();
 }
 musicBtn.addEventListener("click",function(){
@@ -1096,6 +1112,7 @@ function testAudio(src){
 }
 function switchToCustom(kind,name,src,objectUrl){
   sourceToken++;
+  defaultAudio.pause();
   stopGenerated();
   if(customObjectUrl&&customObjectUrl!==objectUrl)URL.revokeObjectURL(customObjectUrl);
   customObjectUrl=objectUrl||null;
@@ -1205,6 +1222,7 @@ volumeSlider.addEventListener("input",function(){
   store.set("fp-music-volume",String(musicVolume));
   volumeValue.textContent=musicVolume+"%";
   customAudio.volume=musicVolume/100;
+  defaultAudio.volume=musicVolume/100;
   if(actx&&master&&playing)master.gain.setTargetAtTime(volumeGain(),actx.currentTime,0.05);
 });
 function initCustomSource(){
