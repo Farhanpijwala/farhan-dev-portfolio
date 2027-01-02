@@ -312,7 +312,7 @@ html[data-theme="light"] footer{background:rgba(244,244,245,.86)}
  .hero-cta .btn{flex:1 1 100%}
  details{padding:0 20px}
  .foot{grid-template-columns:1fr}
- #aiPanel{right:14px;width:calc(100vw - 28px);height:min(560px,66vh)}
+ #aiPanel{right:14px;width:calc(100vw - 28px);height:min(560px,calc(100dvh - 116px))}
  #aiBtn{right:16px}
  .brand{font-size:17px}
 }

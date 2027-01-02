@@ -472,7 +472,18 @@ function setChatOpen(open){
   document.body.style.overflow=open?"hidden":"";
   if(open)setTimeout(function(){aiInput.focus()},60);
 }
-aiBtn.addEventListener("click",function(){setChatOpen(!aiPanel.classList.contains("open"))});
+/* keep the chat panel inside the visible area when the mobile keyboard opens */
+function fitAiPanel(){
+  if(!aiPanel.classList.contains("open"))return;
+  var vv=window.visualViewport;
+  if(!vv||window.innerWidth>640){aiPanel.style.height="";aiPanel.style.bottom="";return}
+  var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+  aiPanel.style.height=Math.max(300,Math.min(560,vv.height-104))+"px";
+  aiPanel.style.bottom=(kb+86)+"px";
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",fitAiPanel);visualViewport.addEventListener("scroll",fitAiPanel)}
+window.addEventListener("resize",fitAiPanel);
+aiBtn.addEventListener("click",function(){setChatOpen(!aiPanel.classList.contains("open"));fitAiPanel()});
 $("#aiClose").addEventListener("click",function(){setChatOpen(false)});
 $("#aiClear").addEventListener("click",resetChat);
 $("#aiExpand").addEventListener("click",function(){aiPanel.classList.toggle("expanded")});
