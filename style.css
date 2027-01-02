@@ -36,7 +36,7 @@ main,footer{position:relative;z-index:1}
 /* nav */
 header{position:fixed;inset:0 0 auto 0;z-index:80;background:var(--navbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav{max-width:1280px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:14px}
-.brand{font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap;font-family:"IBM Plex Mono",monospace;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{font-weight:800;font-size:21px;letter-spacing:.01em;text-decoration:none;white-space:nowrap;color:var(--head)}
 nav.links{display:flex;gap:2px;align-items:center;margin-left:auto}
 nav.links a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid transparent;transition:color .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .18s ease;white-space:nowrap}
 nav.links a:hover{color:var(--accent)}
@@ -298,6 +298,7 @@ html[data-theme="light"] footer{background:rgba(244,244,245,.86)}
  nav.links a:active{transform:scale(.98)}
  nav.links a.active{background:rgba(38,38,44,.55)}
  #menuBtn{display:grid}
+ .nav-icons{margin-left:auto}
  .grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}
  .about-grid,.contact-grid{grid-template-columns:1fr}
  .carousel{grid-auto-columns:calc((100% - 24px)/2)}
@@ -314,7 +315,7 @@ html[data-theme="light"] footer{background:rgba(244,244,245,.86)}
  .foot{grid-template-columns:1fr}
  #aiPanel{right:14px;width:calc(100vw - 28px);height:min(560px,calc(100dvh - 116px))}
  #aiBtn{right:16px}
- .brand{font-size:17px}
+ .brand{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}.marquee-track,.spinner,.loader-dots i,.typing i{animation:none}
