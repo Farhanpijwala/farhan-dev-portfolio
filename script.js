@@ -416,11 +416,11 @@ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
 /* ---------- marquees ---------- */
 var MQ=[["💻","HTML / CSS / JavaScript"],["🐘","PHP & MySQL — Learning"],["🧺","Vastra Project"],["🌿","Nexleaf Live on Agensi"],["🏫","College Portal Project"],["💼","Open to Internships"],["☕","Java · Python · C++"],["🗄️","MySQL · Git · XAMPP"]];
 function fillMq(id){
-  var el=document.getElementById(id),html="";
+  var el=document.getElementById(id),html="";if(!el)return;
   for(var r=0;r<2;r++)MQ.forEach(function(m){html+='<span class="mq-pill"><i>'+m[0]+"</i>"+m[1]+"</span>"});
   el.innerHTML=html;
 }
-fillMq("mq1");fillMq("mq2");
+fillMq("mq2");
 
 /* ---------- reveal on scroll ---------- */
 var revealIO=new IntersectionObserver(function(entries){
