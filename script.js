@@ -470,7 +470,7 @@ function setChatOpen(open){
   aiBtn.setAttribute("aria-expanded",open?"true":"false");
   document.documentElement.style.overflow=open?"hidden":"";
   document.body.style.overflow=open?"hidden":"";
-  if(open)setTimeout(function(){aiInput.focus()},60);
+  if(open&&window.innerWidth>640)setTimeout(function(){aiInput.focus()},60);
 }
 /* keep the chat panel inside the visible area when the mobile keyboard opens */
 function fitAiPanel(){
