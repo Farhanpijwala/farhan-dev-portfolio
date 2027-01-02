@@ -44,9 +44,8 @@ $("#langBtn").addEventListener("click",function(){$("#langModal").classList.add(
 var savedLang=store.get("fp-lang");
 if(savedLang){applyLang(savedLang)}else{$("#langModal").classList.add("open")}
 
-/* ---------- music (original epic cinematic intro loop, WebAudio) ---------- */
+/* ---------- music (default-song.mp3 file, or a custom song per browser) ---------- */
 var musicEnabled=store.get("fp-music")!=="off";
-var actx=null,master=null,schedTimer=null,nextStepTime=0,stepIdx=0,playing=false;
 var SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
 var SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
 var musicBtn=$("#musicBtn");
@@ -65,9 +64,9 @@ var customPending=customKind==="file";
 var customObjectUrl=null,hadInteraction=false,sourceToken=0;
 var customAudio=new Audio();
 customAudio.loop=true;customAudio.preload="auto";customAudio.volume=musicVolume/100;
-/* Site default song file: if a royalty-free MP3 named default-song.mp3 sits
-   next to index.html in the repo, it plays as the default for every visitor.
-   With no such file, the generated epic intro below is the default. */
+/* Site default song: a royalty-free MP3 named default-song.mp3 next to
+   index.html in the repo plays as the default for every visitor.
+   With no such file, there is no default song (silence). */
 var defaultAudio=new Audio("default-song.mp3");
 defaultAudio.loop=true;defaultAudio.preload="metadata";defaultAudio.volume=musicVolume/100;
 var defaultSongReady=false;
@@ -79,8 +78,7 @@ function playDefaultSong(){
   var p=defaultAudio.play();
   if(p&&p.catch)p.catch(function(){});
 }
-function volumeGain(){return musicVolume/100*0.9}
-function displaySongName(){return customKind?(customName||"Custom song"):(defaultSongReady?"Default — Site Song":"Default — Epic Intro")}
+function displaySongName(){return customKind?(customName||"Custom song"):"Default — Site Song"}
 function paintCurrentSong(){var el=$("#currentSongName");if(el){el.textContent=displaySongName();el.title=displaySongName()}}
 function playCustom(){
   if(!customAudio.src||!customAudio.paused)return;
@@ -90,212 +88,14 @@ function playCustom(){
      first-interaction listeners below (the audio stays paused until then) */
   if(p&&p.catch)p.catch(function(){});
 }
-function stopGenerated(){
-  playing=false;
-  if(schedTimer){clearInterval(schedTimer);schedTimer=null}
-  if(actx)actx.suspend();
-}
-/* Original epic intro theme — D minor, 8 bars at 84bpm:
-   Dm - Bb - F - C - Dm - Bb - Gm - A, resolving back to Dm on the hit. */
-var EIGHTH=60/84/2,BAR=EIGHTH*8;
-var BASS=[38,34,41,36,38,34,31,33];
-var PADS=[[50,53,57],[50,53,58],[53,57,60],[52,55,60],[50,53,57],[50,53,58],[55,58,62],[52,57,61]];
-var INTENSITY=[0.55,0.65,0.8,0.9,1,1,1,1];
-/* [beat, volume, deep] — fractional beats are 16ths */
-var DRUMS=[
- [[0,1,1],[4,0.55,0]],
- [[0,0.8,1],[3,0.45,0],[4,0.6,0],[6,0.5,0]],
- [[0,0.9,1],[3,0.5,0],[4,0.7,0],[6,0.55,0],[7,0.4,0]],
- [[0,0.9,1],[2,0.45,0],[3,0.55,0],[4,0.75,0],[6,0.6,0],[6.5,0.4,0],[7,0.5,0]],
- [[0,1,1],[2,0.5,0],[3,0.6,0],[4,0.85,1],[6,0.65,0],[7,0.5,0]],
- [[0,0.95,1],[2,0.5,0],[3,0.6,0],[4,0.85,1],[6,0.65,0],[6.5,0.45,0],[7,0.55,0]],
- [[0,1,1],[2,0.55,0],[3,0.65,0],[4,0.9,1],[5,0.5,0],[6,0.7,0],[7,0.6,0]],
- [[0,0.95,1],[3,0.6,0]]
-];
-/* [bar, beat, midi notes, length in eighths, volume] */
-var BRASS=[
- [0,0,[50,53,57],3.6,0.055],[0,0,[62],3.6,0.06],
- [2,0,[53,57,60],2,0.05],
- [3,4,[52,55,60],2,0.05],
- [4,0,[62],3,0.07],[4,4,[65],2,0.065],
- [5,0,[69],3,0.07],[5,4,[70],2,0.065],
- [6,0,[69],2,0.07],[6,2,[67],2,0.065],[6,4,[65],2,0.065],[6,6,[64],2,0.06],
- [7,0,[52,57,61],3.8,0.06],[7,4,[61],3.6,0.055]
-];
-function mf(m){return 440*Math.pow(2,(m-69)/12)}
-var noiseBuf=null;
-function noiseSrc(){var n=actx.createBufferSource();n.buffer=noiseBuf;n.loop=true;return n}
-function taiko(t,vol,deep){
-  var o=actx.createOscillator(),g=actx.createGain();
-  o.type="sine";
-  o.frequency.setValueAtTime(deep?96:128,t);
-  o.frequency.exponentialRampToValueAtTime(deep?38:46,t+0.28);
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+(deep?0.85:0.5));
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+0.95);
-  var n=noiseSrc(),f=actx.createBiquadFilter(),ng=actx.createGain();
-  f.type="lowpass";f.frequency.value=520;
-  ng.gain.setValueAtTime(vol*0.5,t);
-  ng.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
-  n.connect(f);f.connect(ng);ng.connect(master);n.start(t);n.stop(t+0.2);
-}
-function padNote(m,t,dur,vol){
-  [-7,7].forEach(function(det){
-    var o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
-    o.type="sawtooth";o.frequency.value=mf(m);o.detune.value=det;
-    f.type="lowpass";f.frequency.value=760;f.Q.value=0.4;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+Math.min(1.1,dur*0.4));
-    g.gain.setValueAtTime(vol,Math.max(t+0.1,t+dur-0.7));
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
-  });
-}
-function drone(m,t,dur){
-  [["sine",m,0.12],["triangle",m+12,0.055]].forEach(function(v){
-    var o=actx.createOscillator(),g=actx.createGain();
-    o.type=v[0];o.frequency.value=mf(v[1]);
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(v[2],t+0.08);
-    g.gain.setValueAtTime(v[2],Math.max(t+0.1,t+dur-0.5));
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
-  });
-}
-function brass(m,t,dur,vol){
-  [0,-5].forEach(function(det,i){
-    var o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
-    o.type="sawtooth";o.frequency.value=mf(m);o.detune.value=det;
-    f.type="lowpass";f.Q.value=1.1;
-    f.frequency.setValueAtTime(420,t);
-    f.frequency.exponentialRampToValueAtTime(1900,t+0.09);
-    f.frequency.exponentialRampToValueAtTime(650,t+dur);
-    var v=i?vol*0.55:vol;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(v,t+0.045);
-    g.gain.setValueAtTime(v,Math.max(t+0.06,t+dur-0.12));
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
-  });
-}
-function stringHit(m,t,vol){
-  var o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
-  o.type="sawtooth";o.frequency.value=mf(m);
-  f.type="lowpass";f.frequency.value=1150;
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
-  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+0.2);
-}
-function crash(t,vol){
-  var n=noiseSrc(),f=actx.createBiquadFilter(),g=actx.createGain();
-  f.type="highpass";f.frequency.value=5200;
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
-  n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+1.7);
-}
-function riser(t,dur){
-  var n=noiseSrc(),f=actx.createBiquadFilter(),g=actx.createGain();
-  f.type="bandpass";f.Q.value=2;
-  f.frequency.setValueAtTime(500,t);
-  f.frequency.exponentialRampToValueAtTime(3800,t+dur);
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(0.05,t+dur);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.08);
-  n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+dur+0.15);
-}
-function scheduleStep(step,t){
-  var bar=Math.floor(step/8)%8,beat=step%8,inten=INTENSITY[bar];
-  if(beat===0){
-    PADS[bar].forEach(function(m){padNote(m,t,BAR+0.45,0.038)});
-    drone(BASS[bar],t,BAR+0.3);
-    if(bar===0)crash(t,0.11); /* the dramatic hit the loop lands on */
-    if(bar===7)riser(t+EIGHTH*4,EIGHTH*4);
-  }
-  DRUMS[bar].forEach(function(d){
-    if(Math.floor(d[0])===beat)taiko(t+(d[0]-beat)*EIGHTH,d[1]*0.42*inten,d[2]);
-  });
-  BRASS.forEach(function(b){
-    if(b[0]===bar&&b[1]===beat)b[2].forEach(function(m){brass(m,t,b[3]*EIGHTH,b[4]*1.7)});
-  });
-  if(bar>=2&&bar<=6){ /* driving string ostinato, 16ths */
-    for(var k=0;k<2;k++){
-      var idx=beat*2+k,off=[0,0,7,12][idx%4];
-      stringHit(BASS[bar]+24+off,t+k*EIGHTH/2,(k===0&&beat%2===0?0.034:0.023)*inten);
-    }
-  }
-  if(bar===7&&beat>=4){ /* timpani roll into the hit */
-    for(var j=0;j<2;j++)taiko(t+j*EIGHTH/2,0.18+(beat-4)*0.09+j*0.045,0);
-  }
-}
-function scheduler(){
-  if(!actx||actx.state!=="running")return;
-  /* if the context was interrupted, don't burst-schedule the missed steps */
-  if(nextStepTime<actx.currentTime-0.1)nextStepTime=actx.currentTime+0.06;
-  while(nextStepTime<actx.currentTime+0.35){scheduleStep(stepIdx,nextStepTime);nextStepTime+=EIGHTH;stepIdx++}
-}
-function beginGenerated(){
-  /* only ever mark playing once the context is really running, so a
-     blocked/suspended start is retried on the next user gesture */
-  if(playing||!musicEnabled||customKind||!actx||actx.state!=="running")return false;
-  playing=true;stepIdx=0;nextStepTime=actx.currentTime+0.06;
-  master.gain.cancelScheduledValues(actx.currentTime);
-  master.gain.setValueAtTime(0.0001,actx.currentTime);
-  master.gain.exponentialRampToValueAtTime(Math.max(0.0001,volumeGain()),actx.currentTime+1.4);
-  scheduler();
-  if(schedTimer)clearInterval(schedTimer);
-  schedTimer=setInterval(scheduler,110);
-  return true;
-}
 function startMusic(){
   if(!musicEnabled||customPending)return;
   if(customKind){playCustom();return}
-  if(defaultSongReady){if(hadInteraction)playDefaultSong();return}
-  if(playing&&actx&&actx.state==="running")return;
-  /* Never create/resume the AudioContext before a user gesture: browsers
-     leave a pre-gesture context suspended (and on iOS it can stay stuck
-     that way). The interaction listeners below call this again on the
-     first tap/click/keypress — including on returning visits where the
-     saved language means no language modal appears. */
-  if(!hadInteraction)return;
-  try{
-    if(!actx){
-      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-      actx=new AC();
-      master=actx.createGain();master.gain.value=0;
-      var comp=actx.createDynamicsCompressor();
-      comp.threshold.value=-18;comp.ratio.value=6;comp.attack.value=0.004;comp.release.value=0.24;
-      master.connect(comp);comp.connect(actx.destination);
-      noiseBuf=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate);
-      var nd=noiseBuf.getChannelData(0);
-      for(var i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-      actx.onstatechange=function(){
-        if(actx.state==="running"&&musicEnabled&&hadInteraction)beginGenerated();
-      };
-    }
-    if(actx.state==="running"){beginGenerated();return}
-    /* suspended/interrupted (autoplay block, phone call, tab switch):
-       stop pretending to play, then try to resume inside this gesture */
-    if(playing){playing=false;if(schedTimer){clearInterval(schedTimer);schedTimer=null}}
-    try{ /* silent unlock buffer, helps iOS Safari release the context */
-      var unlock=actx.createBufferSource();
-      unlock.buffer=actx.createBuffer(1,1,actx.sampleRate);
-      unlock.connect(actx.destination);unlock.start(0);
-    }catch(e){}
-    var after=function(){if(actx&&actx.state==="running")beginGenerated()};
-    var p=null;
-    try{p=actx.resume()}catch(e){}
-    if(p&&p.then)p.then(after,after);else after();
-    /* some browsers flip the state a beat after resume() without the
-       promise settling first — re-check briefly, and if it still isn't
-       running the next gesture retries the whole path */
-    setTimeout(after,120);setTimeout(after,400);
-  }catch(e){}
+  if(defaultSongReady&&hadInteraction)playDefaultSong();
 }
 function stopMusic(){
   customAudio.pause();
   defaultAudio.pause();
-  stopGenerated();
 }
 musicBtn.addEventListener("click",function(){
   hadInteraction=true;
@@ -353,7 +153,6 @@ function testAudio(src){
 function switchToCustom(kind,name,src,objectUrl){
   sourceToken++;
   defaultAudio.pause();
-  stopGenerated();
   if(customObjectUrl&&customObjectUrl!==objectUrl)URL.revokeObjectURL(customObjectUrl);
   customObjectUrl=objectUrl||null;
   customKind=kind;customName=name;customPending=false;
@@ -463,7 +262,6 @@ volumeSlider.addEventListener("input",function(){
   volumeValue.textContent=musicVolume+"%";
   customAudio.volume=musicVolume/100;
   defaultAudio.volume=musicVolume/100;
-  if(actx&&master&&playing)master.gain.setTargetAtTime(volumeGain(),actx.currentTime,0.05);
 });
 function initCustomSource(){
   paintCurrentSong();syncVolumeUI();
@@ -488,7 +286,7 @@ function initCustomSource(){
   }
 }
 initCustomSource();
-startMusic(); /* custom song may autoplay; the generated theme waits for a gesture */
+startMusic(); /* a custom song may autoplay; the default song waits for a gesture */
 /* First-interaction starter: any tap, click or keypress anywhere starts the
    music (unless the visitor stored "off"). The listeners stay registered so
    a start that was blocked or interrupted is retried on the next gesture;
@@ -500,8 +298,8 @@ startMusic(); /* custom song may autoplay; the generated theme waits for a gestu
 });
 /* small read-only state hook so playback can be verified in a browser */
 window.__fpMusicState=function(){
-  return {enabled:musicEnabled,playing:playing,
-    ctxState:actx?actx.state:null,step:stepIdx,volume:musicVolume,
+  return {enabled:musicEnabled,volume:musicVolume,defaultSongReady:defaultSongReady,
+    defaultPaused:defaultAudio.paused,
     customKind:customKind,customPaused:customAudio.paused};
 };
 

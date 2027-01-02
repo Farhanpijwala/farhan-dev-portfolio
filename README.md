@@ -10,4 +10,4 @@ Live: https://farhanpijwala.github.io/farhan-dev-portfolio/
 - `style.css` — all styling
 - `script.js` — main JavaScript (music, AI assistant, language modal, menu, theme)
 - `sphere.js` — rotating wireframe sphere background
-- `default-song.mp3` — optional: upload a royalty-free MP3 with this exact name and it becomes the default background song for every visitor. Without this file, the built-in generated epic intro plays.
+- `default-song.mp3` — optional: upload a royalty-free MP3 with this exact name and it becomes the default background song for every visitor. Without this file, there is no default song.
