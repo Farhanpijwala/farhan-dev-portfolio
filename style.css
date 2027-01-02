@@ -316,3 +316,22 @@ html[data-theme="light"] footer{background:rgba(244,244,245,.86)}
  html{scroll-behavior:auto}.marquee-track,.spinner,.loader-dots i,.typing i{animation:none}
  .reveal{opacity:1;transform:none;transition:none}.hero h1{transition:none}nav.links,nav.links a,.menu-icon i,#menuBtn{transition:none;animation:none}html{scroll-behavior:auto}
 }
+
+/* floating Microsoft Learn badges around the hero */
+.float-badges{position:absolute;inset:0;pointer-events:none;z-index:2}
+.float-badge{position:absolute;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--text);text-decoration:none;background:rgba(17,17,20,.82);border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);animation:badgeFloat 5s ease-in-out infinite alternate;transition:border-color .2s ease}
+.float-badge:hover{border-color:var(--accent)}
+html[data-theme="light"] .float-badge{background:rgba(255,255,255,.88)}
+@keyframes badgeFloat{from{transform:translateY(-7px)}to{transform:translateY(9px)}}
+.fb1{left:6%;top:21%;animation-delay:0s}.fb2{left:3.5%;top:38%;animation-delay:.6s}
+.fb3{left:7%;top:55%;animation-delay:1.1s}.fb4{left:4%;top:72%;animation-delay:.3s}
+.fb5{right:6%;top:21%;animation-delay:.9s}.fb6{right:3.5%;top:38%;animation-delay:.2s}
+.fb7{right:7%;top:55%;animation-delay:1.4s}.fb8{right:4%;top:72%;animation-delay:.7s}
+.fb9{left:14%;top:13%;animation-delay:1.7s}.fb10{right:14%;top:13%;animation-delay:.5s}
+.fb11{left:50%;top:86%;transform:translateX(-50%);animation:none}
+@media (max-width:1100px){
+ .float-badges{position:static;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:38px auto 0;max-width:720px;pointer-events:auto}
+ .float-badge{position:static;animation-duration:4s}
+ .fb11{transform:none}
+}
+@media (prefers-reduced-motion:reduce){.float-badge{animation:none}}
