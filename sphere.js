@@ -81,6 +81,13 @@ function drawEdges(pts,edges,rgb,baseAlpha,width){
 }
 
 var angle=0.6,elapsed=0;
+/* scroll spin: scrolling adds rotation, faster scroll = faster spin, then it eases back to normal */
+var spin=0,lastScrollY=window.scrollY||0;
+window.addEventListener("scroll",function(){
+  var y=window.scrollY||0,dy=y-lastScrollY;lastScrollY=y;
+  spin+=dy*0.0016;
+  if(spin>0.35)spin=0.35;if(spin<-0.35)spin=-0.35;
+},{passive:true});
 function draw(){
   ctx.clearRect(0,0,W,H);
   var aScale=light?0.55:1;
@@ -118,7 +125,7 @@ function frame(ts){
   if(ts-lastDraw<33)return; /* ~30fps cap */
   var dt=lastTs?Math.min((ts-lastTs)/1000,0.1):0;
   lastTs=ts;lastDraw=ts;
-  angle+=dt*0.14;elapsed+=dt;
+  angle+=dt*0.14+spin;elapsed+=dt+Math.abs(spin)*2;spin*=Math.pow(0.015,dt);if(Math.abs(spin)<0.00001)spin=0;
   draw();
 }
 function start(){
